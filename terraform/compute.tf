@@ -56,7 +56,8 @@ resource "aws_autoscaling_group" "app" {
   max_size                  = 4
   desired_capacity          = var.app_desired_capacity
   vpc_zone_identifier       = [for name, s in aws_subnet.this : s.id if local.subnets[name].tier == "app"]
-  health_check_type         = "EC2"
+  target_group_arns         = [aws_lb_target_group.app.arn]
+  health_check_type         = var.enable_alb ? "ELB" : "EC2"
   health_check_grace_period = 120
 
   launch_template {
