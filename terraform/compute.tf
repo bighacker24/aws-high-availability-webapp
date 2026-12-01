@@ -50,6 +50,7 @@ resource "aws_launch_template" "app" {
   }
 }
 
+
 resource "aws_autoscaling_group" "app" {
   name                      = "ha-web-app-asg"
   min_size                  = 0
@@ -58,10 +59,16 @@ resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier       = [for name, s in aws_subnet.this : s.id if local.subnets[name].tier == "app"]
   target_group_arns         = [aws_lb_target_group.app.arn]
   health_check_type         = var.enable_alb ? "ELB" : "EC2"
-  health_check_grace_period = 120
+  health_check_grace_period = 300
+
+  depends_on = [
+    aws_route.app_internet,
+    aws_lb_listener.http
+  ]
 
   launch_template {
     id      = aws_launch_template.app.id
     version = "$Latest"
   }
 }
+
